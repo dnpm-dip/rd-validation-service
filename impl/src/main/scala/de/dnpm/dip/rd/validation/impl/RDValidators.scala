@@ -5,6 +5,7 @@ import cats.{
   Applicative,
   Id
 }
+import cats.syntax.validated._
 import de.ekut.tbi.validation.Validator
 import de.ekut.tbi.validation.dsl._
 import de.dnpm.dip.coding.{
@@ -14,7 +15,10 @@ import de.dnpm.dip.coding.{
 import de.dnpm.dip.coding.atc.ATC
 import de.dnpm.dip.coding.icd.ICD10GM
 import de.dnpm.dip.coding.hgnc.HGNC
-import de.dnpm.dip.model.Patient
+import de.dnpm.dip.model.{
+  ClosedInterval,
+  Patient
+}
 import de.dnpm.dip.service.mvh.extensions._
 import de.dnpm.dip.service.validation.{
   Issue,
@@ -25,6 +29,7 @@ import Issue.{
   Error,
   Path
 }
+import Variant.Zygosity.Mosaic
 
 
 trait RDValidators extends Validators
@@ -98,6 +103,7 @@ trait RDValidators extends Validators
     ObservationValidator[HPOTerm]
 
 
+  private val allelicFrequencyRange = ClosedInterval(0.0 -> 1.0)
 
   implicit def VariantValidator[V <: Variant: Path.Node](
     implicit patient: Patient
@@ -106,7 +112,14 @@ trait RDValidators extends Validators
       (
         validate(variant.patient) at "Patient",
         ifDefined(variant.genes.map(_.toList))(validateEach(_)) at "Gen(e)",
-        validateOpt(variant.proteinChange)
+        validateOpt(variant.proteinChange),
+        variant.zygosity match {
+          case Some(Variant.Zygosity(Mosaic)) => variant.allelicFrequency must be (defined) otherwise (Error(s"Fehlende Angabe bei $Mosaic Variante") at "Allel-Frequenz")
+          case _ => None.validNel
+        },
+        valueIn(variant.allelicFrequency) must be (in (allelicFrequencyRange)) otherwise (
+          Error(s"Unzulässiger Wert, muss im Referenz-Bereich $allelicFrequencyRange liegen") at "Allel-Frequenz"
+        )
       )
       .errorsOr(variant) on variant
 
