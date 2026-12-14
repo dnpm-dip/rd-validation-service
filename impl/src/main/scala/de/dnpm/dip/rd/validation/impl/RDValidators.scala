@@ -77,15 +77,6 @@ trait RDValidators extends Validators
 
       (
         validate(diagnosis.patient) at "Patient",
-/*
-        (diagnosis.codes.map(_.system) must contain (allOf (Coding.System.UriSet[RDDiagnosis.Systems].values))) orElse (
-          diagnosis.missingCodeReason must be (defined)
-        ) otherwise (
-          Error("Es muss ein ICD-10-GM, Orphanet und Alpha-ID-SE-Code definiert sein, oder als Grund explizit angegeben sein, dass kein passender code existiert")
-        ) andThen (
-          _ => validateEach(diagnosis.codes)
-        ) at "Diagnose-Codes",
-*/
         allCodeSystemsPresent orElse (diagnosis.missingCodeReason must be (defined)) otherwise (
           Error("Es muss ein ICD-10-GM, Orphanet und Alpha-ID-SE-Code definiert sein, oder als Grund explizit angegeben sein, dass kein passender code existiert")
         ) andThen (
