@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.16](https://github.com/dnpm-dip/rd-validation-service/compare/v1.1.15...v1.1.16) (2026-12-14)
+
+
+### Bug Fixes
+
+* Added consistency check that Diagnosis.missingCodeReason be undefined when diagnosis is coded according to all expected code systems ([#25](https://github.com/dnpm-dip/rd-validation-service/issues/25)) ([2481ba7](https://github.com/dnpm-dip/rd-validation-service/commit/2481ba78703852d438e55436a8d15339d9f34e46))
+
 ## [1.1.15](https://github.com/dnpm-dip/rd-validation-service/compare/v1.1.14...v1.1.15) (2026-11-24)
 
 
